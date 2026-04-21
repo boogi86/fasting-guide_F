@@ -1,0 +1,17 @@
+{
+  "name": "🌸 단식 가이드",
+  "short_name": "단식가이드",
+  "description": "민디 펠츠 Fast Like a Girl 주기별 단식 가이드",
+  "start_url": "./fasting-guide.html",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#c97b6a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%23c97b6a'/><text x='96' y='130' font-size='100' text-anchor='middle'>🌸</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

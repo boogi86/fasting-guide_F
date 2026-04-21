@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단식가이드">
+<meta name="theme-color" content="#c97b6a">
+<title>🌸 단식 가이드</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
+:root{--cream:#faf7f2;--warm:#f0ebe0;--blush:#e8c4b8;--rose:#c97b6a;--sage:#8aaa8a;--teal:#5a8a8a;--teal-light:#a8c8c8;--gold:#c4a35a;--text:#3a3028;--text-soft:#7a6a5a;--border:#e0d8cc;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--cream);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;padding:20px 16px 60px;}
+.header{text-align:center;margin-bottom:24px;padding-top:8px;}
+.header h1{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--rose);letter-spacing:-0.5px;margin-bottom:4px;}
+.header p{font-size:0.8rem;color:var(--text-soft);font-weight:300;}
+.add-home-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--rose);color:white;border:none;border-radius:20px;padding:8px 16px;font-size:0.75rem;font-weight:700;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+
+/* Settings panel */
+.settings-section{background:white;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 2px 20px rgba(180,140,120,0.1);border:1px solid var(--border);}
+.settings-label{font-size:0.75rem;font-weight:700;color:var(--text-soft);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:14px;}
+.settings-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.settings-row:last-child{margin-bottom:0;}
+.settings-row label{font-size:0.82rem;color:var(--text-soft);min-width:90px;}
+input[type=number]{height:46px;border:2px solid var(--border);border-radius:12px;text-align:center;font-size:1.3rem;font-family:'DM Serif Display',serif;color:var(--rose);background:var(--cream);outline:none;transition:border-color .2s;-moz-appearance:textfield;width:64px;}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;}
+input[type=number]:focus{border-color:var(--rose);}
+.settings-row span{font-size:0.8rem;color:var(--text-soft);}
+.ovulation-badge{display:inline-block;background:#fff3cd;color:#8a6a00;font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:10px;margin-left:4px;}
+
+/* Cycle bar */
+.cycle-bar-wrap{margin-top:4px;}
+.cycle-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:6px;position:relative;}
+.bar-seg{transition:flex .4s ease;}
+.bar-follicular{background:var(--teal);}
+.bar-ovulation{background:var(--gold);}
+.bar-luteal-e{background:var(--teal-light);}
+.bar-luteal-l{background:var(--blush);}
+.bar-labels{display:flex;font-size:0.6rem;gap:2px;}
+.bar-label-item{display:flex;align-items:center;gap:3px;color:var(--text-soft);}
+.bar-dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+
+/* Result card */
+.result-card{border-radius:20px;padding:22px;margin-bottom:16px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,0.06);transition:background .4s ease;}
+.phase-power1{background:linear-gradient(135deg,#e8f4f4,#d4ecec);}
+.phase-manifest{background:linear-gradient(135deg,#fdf6e3,#f5e9c0);}
+.phase-power2{background:linear-gradient(135deg,#eaf4f4,#c8e4e4);}
+.phase-nurture{background:linear-gradient(135deg,#f4ece8,#ecd8d0);}
+.phase-tag{display:inline-block;font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:8px;}
+.tag-teal{background:var(--teal);color:white;}
+.tag-gold{background:var(--gold);color:white;}
+.tag-teallt{background:var(--teal-light);color:var(--teal);}
+.tag-blush{background:var(--rose);color:white;}
+.cycle-name-badge{display:inline-block;font-size:0.7rem;font-weight:600;padding:3px 10px;border-radius:10px;margin-bottom:10px;margin-left:6px;}
+.badge-follicular{background:#e0f4f4;color:var(--teal);}
+.badge-ovulation{background:#fff3cd;color:#8a6a00;}
+.badge-luteal{background:#f4ece8;color:var(--rose);}
+.day-display{font-family:'DM Serif Display',serif;font-size:3rem;line-height:1;margin-bottom:4px;}
+.phase-name{font-size:1.1rem;font-weight:700;margin-bottom:16px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.info-box{background:rgba(255,255,255,0.7);border-radius:14px;padding:12px 14px;}
+.info-box-label{font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-soft);margin-bottom:4px;}
+.info-box-value{font-size:1rem;font-weight:700;color:var(--text);}
+.info-box-sub{font-size:0.7rem;color:var(--text-soft);margin-top:2px;}
+.hormone-row{background:rgba(255,255,255,0.6);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.hormone-row-label{font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-soft);margin-bottom:8px;}
+.hormone-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{font-size:0.75rem;font-weight:500;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.8);color:var(--text);}
+.chip.up{color:var(--rose);}.chip.down{color:var(--teal);}.chip.peak{color:#8a5a2a;background:#fdebc8;}.chip.low{color:var(--text-soft);}
+.tip-box{background:rgba(255,255,255,0.5);border-radius:12px;padding:10px 14px;font-size:0.78rem;color:var(--text-soft);line-height:1.6;border-left:3px solid var(--rose);}
+
+/* Diet */
+.diet-section{background:white;border-radius:20px;padding:20px;margin-bottom:16px;border:1px solid var(--border);box-shadow:0 2px 16px rgba(0,0,0,0.04);}
+.diet-title{font-size:0.75rem;font-weight:700;color:var(--text-soft);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;}
+.diet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.diet-box{border-radius:14px;padding:14px;background:var(--warm);}
+.diet-box-name{font-size:0.8rem;font-weight:700;margin-bottom:8px;color:var(--text);}
+.diet-row{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-soft);margin-bottom:3px;}
+.diet-row strong{color:var(--text);font-weight:600;}
+
+/* Table */
+.table-section{background:white;border-radius:20px;padding:20px;border:1px solid var(--border);box-shadow:0 2px 16px rgba(0,0,0,0.04);overflow:hidden;}
+.table-title{font-size:0.75rem;font-weight:700;color:var(--text-soft);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;}
+table{width:100%;border-collapse:collapse;font-size:0.73rem;}
+thead th{background:var(--warm);padding:8px 8px;text-align:left;font-weight:700;color:var(--text-soft);font-size:0.62rem;letter-spacing:0.04em;text-transform:uppercase;}
+thead th:first-child{border-radius:8px 0 0 8px;}thead th:last-child{border-radius:0 8px 8px 0;}
+tbody tr{border-bottom:1px solid var(--border);}tbody tr:last-child{border-bottom:none;}
+tbody tr.active-row{background:#fff8f0;}
+tbody td{padding:9px 8px;vertical-align:middle;line-height:1.4;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle;}
+.dot-teal{background:var(--teal);}.dot-sage{background:var(--sage);}.dot-gold{background:var(--gold);}.dot-tltl{background:var(--teal-light);}.dot-blush{background:var(--rose);}
+.no-fast{color:var(--rose);font-weight:700;}
+.cycle-tag{font-size:0.6rem;padding:2px 6px;border-radius:8px;font-weight:600;white-space:nowrap;}
+.ct-f{background:#e0f4f4;color:var(--teal);}
+.ct-o{background:#fff3cd;color:#8a6a00;}
+.ct-le{background:#e8f0f8;color:#5a7aaa;}
+.ct-ll{background:#f4ece8;color:var(--rose);}
+
+.footer{text-align:center;margin-top:24px;font-size:0.68rem;color:var(--text-soft);line-height:1.8;}
+
+/* Install */
+#installBanner{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:16px 20px;z-index:999;box-shadow:0 -4px 20px rgba(0,0,0,0.1);align-items:center;gap:12px;}
+#installBanner.show{display:flex;}
+.banner-text{flex:1;font-size:0.8rem;color:var(--text);line-height:1.4;}
+.banner-text strong{display:block;font-size:0.85rem;margin-bottom:2px;}
+#installBtn{background:var(--rose);color:white;border:none;border-radius:12px;padding:10px 16px;font-size:0.8rem;font-weight:700;font-family:'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap;}
+#dismissBtn{background:none;border:none;font-size:1.2rem;color:var(--text-soft);cursor:pointer;padding:4px;}
+#iosHint{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:24px 20px;z-index:999;box-shadow:0 -4px 20px rgba(0,0,0,0.1);border-radius:20px 20px 0 0;}
+#iosHint.show{display:block;}
+.hint-title{font-weight:700;font-size:0.95rem;margin-bottom:14px;}
+.steps{font-size:0.82rem;color:var(--text-soft);line-height:2.2;}
+.steps span{display:inline-block;background:var(--warm);padding:2px 8px;border-radius:6px;color:var(--text);font-weight:500;margin:0 2px;}
+#iosCloseBtn{margin-top:16px;width:100%;padding:12px;background:var(--rose);color:white;border:none;border-radius:12px;font-size:0.85rem;font-weight:700;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌸 단식 가이드</h1>
+  <p>민디 펠츠 · Fast Like a Girl</p>
+  <button class="add-home-btn" onclick="handleAddHome()">📲 홈화면에 추가하기</button>
+</div>
+
+<!-- Settings -->
+<div class="settings-section">
+  <div class="settings-label">나의 주기 설정</div>
+  <div class="settings-row">
+    <label>오늘 몇 일차?</label>
+    <input type="number" id="dayInput" min="1" max="40" value="8" oninput="update()">
+    <span>일차</span>
+  </div>
+  <div class="settings-row">
+    <label>배란일 <span class="ovulation-badge">직접 입력</span></label>
+    <input type="number" id="ovulationInput" min="10" max="22" value="14" oninput="update()">
+    <span>일차 예상</span>
+  </div>
+  <div class="settings-row">
+    <label>주기 총 길이</label>
+    <input type="number" id="cycleInput" min="24" max="40" value="30" oninput="update()">
+    <span>일</span>
+  </div>
+
+  <!-- Dynamic cycle bar -->
+  <div class="cycle-bar-wrap">
+    <div class="cycle-bar" id="cycleBar"></div>
+    <div class="bar-labels" id="barLabels"></div>
+  </div>
+</div>
+
+<div class="result-card" id="resultCard"></div>
+
+<!-- Diet reference -->
+<div class="diet-section">
+  <div class="diet-title">🍽 두 가지 식단 요약</div>
+  <div class="diet-grid">
+    <div class="diet-box">
+      <div class="diet-box-name">🥑 키토바이오틱</div>
+      <div class="diet-row"><span>탄수화물</span><strong>최대 50g</strong></div>
+      <div class="diet-row"><span>단백질</span><strong>최대 75g</strong></div>
+      <div class="diet-row"><span>지방</span><strong>60% 이상</strong></div>
+      <div style="font-size:0.68rem;color:var(--teal);margin-top:6px;">에스트로겐 지원 · 파워 페이즈</div>
+    </div>
+    <div class="diet-box">
+      <div class="diet-box-name">🍠 호르몬 피스팅</div>
+      <div class="diet-row"><span>탄수화물</span><strong>최대 150g</strong></div>
+      <div class="diet-row"><span>단백질</span><strong>최대 50g</strong></div>
+      <div class="diet-row"><span>지방</span><strong>원하는 만큼</strong></div>
+      <div style="font-size:0.68rem;color:var(--rose);margin-top:6px;">프로게스테론 지원 · 너처 페이즈</div>
+    </div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="table-section">
+  <div class="table-title">📋 전체 주기 한눈에 보기</div>
+  <table>
+    <thead>
+      <tr>
+        <th>날짜</th>
+        <th>생리주기</th>
+        <th>민디 페이즈</th>
+        <th>단식</th>
+        <th>식단</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<div class="footer">민디 펠츠 《Fast Like a Girl》 기반<br>배란일에 따라 페이즈 날짜가 자동 조정돼요</div>
+
+<!-- Install UI -->
+<div id="installBanner">
+  <div class="banner-text"><strong>📲 홈화면에 추가</strong>앱처럼 바로 열 수 있어요</div>
+  <button id="installBtn">추가하기</button>
+  <button id="dismissBtn" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+</div>
+<div id="iosHint">
+  <div class="hint-title">📲 홈화면에 추가하는 방법 (iPhone)</div>
+  <div class="steps">
+    1. 하단 <span>공유 버튼 □↑</span> 탭<br>
+    2. <span>홈 화면에 추가</span> 선택<br>
+    3. <span>추가</span> 탭하면 완료! 🌸
+  </div>
+  <button id="iosCloseBtn" onclick="document.getElementById('iosHint').classList.remove('show')">확인</button>
+</div>
+
+<script>
+let deferredPrompt=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.add('show');});
+document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBanner').classList.remove('show');});
+function handleAddHome(){if(isStandalone){alert('이미 홈화면에 있어요! 🌸');return;}if(deferredPrompt){document.getElementById('installBanner').classList.add('show');}else if(isIOS){document.getElementById('iosHint').classList.add('show');}else{alert('브라우저 메뉴 → "홈 화면에 추가" 를 눌러주세요!');}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+
+// ── Core logic ──
+function getPhaseInfo(day, ov, cycleLen) {
+  // Boundaries derived from ovulation day
+  // Follicular: day 1 ~ ov-1
+  // Ovulation window: ov-1 ~ ov+1 (3 days)
+  // Early luteal: ov+2 ~ ov+5  → maps to Power Phase 2
+  // Late luteal: ov+6 ~ cycleLen → maps to Nurture Phase
+
+  const ovStart = ov - 1;
+  const ovEnd   = ov + 1;
+  const lutealEEnd = ov + 5;
+
+  // Mindy fasting windows (relative to ovulation)
+  // Power 1: day1~4 → 13h, day5 → 15h, day6~ovStart → 17h
+  // Manifestation: ovStart~ovEnd → 13-15h
+  // Power 2: ovEnd+1 ~ ov+5 → 15h
+  // Nurture: ov+6~ → no fast
+
+  let cyclePhaseName, cyclePhaseClass, mindyPhase, fasting, fastingNote, diet, dietNote, hormones, tip, tagClass, tagText;
+
+  if (day >= 1 && day < ovStart) {
+    // Follicular / Power Phase 1
+    cyclePhaseName = '난포기 (Follicular)';
+    cyclePhaseClass = 'badge-follicular';
+    mindyPhase = '파워 페이즈 1';
+    tagText = 'Power Phase 1';
+    tagClass = 'tag-teal';
+    if (day <= 4) { fasting = '13시간'; fastingNote = '저강도 간헐적 단식'; }
+    else if (day === 5) { fasting = '15시간'; fastingNote = '간헐적 단식 강화'; }
+    else { fasting = '17시간'; fastingNote = '오토파지 단식 진입'; }
+    diet = '키토바이오틱'; dietNote = '탄수 50g↓ · 단백질 75g↓ · 지방 60%↑';
+    hormones = [{l:'에스트로겐',s:'up',i:'↑ 상승 중'},{l:'프로게스테론',s:'low',i:'↓ 낮음'}];
+    tip = '난포기! 에스트로겐이 쌓이는 시기예요. 혈당·인슐린을 낮게 유지하면 에스트로겐 생성이 잘 됩니다. 17시간부터 오토파지(세포 자가청소)가 시작돼요.';
+    return {cyclePhaseName,cyclePhaseClass,mindyPhase,tagText,tagClass,fasting,fastingNote,diet,dietNote,hormones,tip,cardClass:'phase-power1'};
+  }
+
+  if (day >= ovStart && day <= ovEnd) {
+    // Ovulation / Manifestation Phase
+    cyclePhaseName = '배란기 (Ovulation)';
+    cyclePhaseClass = 'badge-ovulation';
+    mindyPhase = '매니페스테이션 페이즈';
+    tagText = 'Manifestation Phase';
+    tagClass = 'tag-gold';
+    fasting = '13~15시간'; fastingNote = '간헐적 단식 유지';
+    diet = '호르몬 피스팅'; dietNote = '탄수 150g↓ · 단백질 50g↓ · 지방 자유';
+    hormones = [{l:'에스트로겐',s:'peak',i:'🌟 최고점'},{l:'테스토스테론',s:'up',i:'↑ 상승'},{l:'프로게스테론',s:'up',i:'↑ 등장'}];
+    tip = '세 호르몬이 동시에 최고조인 유일한 시기! 에너지·집중력·생산성 최고예요. 탄수화물을 늘려 프로게스테론을 준비해요.';
+    return {cyclePhaseName,cyclePhaseClass,mindyPhase,tagText,tagClass,fasting,fastingNote,diet,dietNote,hormones,tip,cardClass:'phase-manifest'};
+  }
+
+  if (day > ovEnd && day <= lutealEEnd) {
+    // Early Luteal / Power Phase 2
+    cyclePhaseName = '황체기 초반 (Early Luteal)';
+    cyclePhaseClass = 'badge-luteal';
+    mindyPhase = '파워 페이즈 2';
+    tagText = 'Power Phase 2';
+    tagClass = 'tag-teallt';
+    fasting = '15시간'; fastingNote = '단식 재개';
+    diet = '키토바이오틱'; dietNote = '탄수 50g↓ · 단백질 75g↓ · 지방 60%↑';
+    hormones = [{l:'프로게스테론',s:'up',i:'↑ 상승 중'},{l:'에스트로겐',s:'down',i:'↓ 하락'}];
+    tip = '황체기 초반! 호르몬이 잠시 떨어지며 에너지 저하가 올 수 있어요. 혈당 균형이 특히 중요한 구간이에요.';
+    return {cyclePhaseName,cyclePhaseClass,mindyPhase,tagText,tagClass,fasting,fastingNote,diet,dietNote,hormones,tip,cardClass:'phase-power2'};
+  }
+
+  // Late Luteal / Nurture Phase
+  cyclePhaseName = '황체기 후반 (Late Luteal)';
+  cyclePhaseClass = 'badge-luteal';
+  mindyPhase = '너처 페이즈';
+  tagText = 'Nurture Phase';
+  tagClass = 'tag-blush';
+  fasting = '단식 금지 ❌'; fastingNote = '프로게스테론 보호를 위해';
+  diet = '호르몬 피스팅'; dietNote = '탄수 충분히 · 감자·콩·호박 등 전분 OK';
+  hormones = [{l:'프로게스테론',s:'peak',i:'🌟 최고점'},{l:'에스트로겐',s:'down',i:'↓ 하락'}];
+  tip = '황체기 후반! 탄수화물 갈망은 몸의 신호예요. 단식 스트레스가 프로게스테론을 낮추니 이 구간엔 절대 단식하지 않아요. 몸을 돌보는 시간.';
+  return {cyclePhaseName,cyclePhaseClass,mindyPhase,tagText,tagClass,fasting,fastingNote,diet,dietNote,hormones,tip,cardClass:'phase-nurture'};
+}
+
+function getCyclePhaseShort(day, ov, cycleLen) {
+  const ovStart = ov-1, ovEnd = ov+1, lutealEEnd = ov+5;
+  if (day < ovStart) return {label:'난포기',cls:'ct-f',mindyLabel:'파워1',dot:'dot-teal'};
+  if (day >= ovStart && day <= ovEnd) return {label:'배란기',cls:'ct-o',mindyLabel:'매니페',dot:'dot-gold'};
+  if (day > ovEnd && day <= lutealEEnd) return {label:'황체기 초반',cls:'ct-le',mindyLabel:'파워2',dot:'dot-tltl'};
+  return {label:'황체기 후반',cls:'ct-ll',mindyLabel:'너처',dot:'dot-blush'};
+}
+
+function getFastingShort(day, ov) {
+  const ovStart=ov-1,ovEnd=ov+1,lutealEEnd=ov+5;
+  if(day<ovStart){
+    if(day<=4)return'13h';
+    if(day===5)return'15h';
+    return'17h';
+  }
+  if(day>=ovStart&&day<=ovEnd)return'13~15h';
+  if(day>ovEnd&&day<=lutealEEnd)return'15h';
+  return'❌';
+}
+function getDietShort(day,ov){
+  const ovStart=ov-1,ovEnd=ov+1,lutealEEnd=ov+5;
+  if((day<ovStart)||(day>ovEnd&&day<=lutealEEnd))return'키토바이오틱';
+  return'호르몬 피스팅';
+}
+
+function update(){
+  const day=parseInt(document.getElementById('dayInput').value)||1;
+  const ov=parseInt(document.getElementById('ovulationInput').value)||14;
+  const cycleLen=parseInt(document.getElementById('cycleInput').value)||30;
+
+  // Update cycle bar
+  const ovStart=Math.max(ov-1,2), ovEnd=Math.min(ov+1,cycleLen-1);
+  const lutealEEnd=Math.min(ov+5,cycleLen-1);
+  const follLen=ovStart-1;
+  const ovLen=ovEnd-ovStart+1;
+  const lutealELen=lutealEEnd-ovEnd;
+  const lutealLLen=cycleLen-lutealEEnd;
+
+  const bar=document.getElementById('cycleBar');
+  bar.innerHTML=`
+    <div class="bar-seg bar-follicular" style="flex:${follLen}"></div>
+    <div class="bar-seg bar-ovulation" style="flex:${ovLen}"></div>
+    <div class="bar-seg bar-luteal-e" style="flex:${lutealELen}"></div>
+    <div class="bar-seg bar-luteal-l" style="flex:${lutealLLen}"></div>`;
+
+  const labels=document.getElementById('barLabels');
+  labels.innerHTML=`
+    <span class="bar-label-item" style="flex:${follLen}"><span class="bar-dot" style="background:var(--teal)"></span>난포기(1~${ovStart-1}일)</span>
+    <span class="bar-label-item" style="flex:${ovLen}"><span class="bar-dot" style="background:var(--gold)"></span>배란(${ovStart}~${ovEnd}일)</span>
+    <span class="bar-label-item" style="flex:${lutealELen}"><span class="bar-dot" style="background:var(--teal-light)"></span>황체초(${ovEnd+1}~${lutealEEnd}일)</span>
+    <span class="bar-label-item" style="flex:${lutealLLen}"><span class="bar-dot" style="background:var(--blush)"></span>황체후(${lutealEEnd+1}~${cycleLen}일)</span>`;
+
+  // Result card
+  const info=getPhaseInfo(day,ov,cycleLen);
+  const card=document.getElementById('resultCard');
+  card.className='result-card '+info.cardClass;
+  const chips=info.hormones.map(h=>`<span class="chip ${h.s}">${h.l} ${h.i}</span>`).join('');
+  card.innerHTML=`
+    <div>
+      <span class="phase-tag ${info.tagClass}">${info.tagText}</span>
+      <span class="cycle-name-badge ${info.cyclePhaseClass}">${info.cyclePhaseName}</span>
+    </div>
+    <div class="day-display">${day}일차</div>
+    <div class="phase-name">${info.mindyPhase}</div>
+    <div class="info-grid">
+      <div class="info-box"><div class="info-box-label">⏱ 단식 시간</div><div class="info-box-value">${info.fasting}</div><div class="info-box-sub">${info.fastingNote}</div></div>
+      <div class="info-box"><div class="info-box-label">🍽 식단</div><div class="info-box-value">${info.diet}</div><div class="info-box-sub">${info.dietNote}</div></div>
+    </div>
+    <div class="hormone-row"><div class="hormone-row-label">💊 호르몬 상태</div><div class="hormone-chips">${chips}</div></div>
+    <div class="tip-box">${info.tip}</div>`;
+
+  // Build table
+  const tbody=document.getElementById('tableBody');
+  let rows='';
+  for(let d=1;d<=cycleLen;d++){
+    const p=getCyclePhaseShort(d,ov,cycleLen);
+    const f=getFastingShort(d,ov);
+    const diet=getDietShort(d,ov);
+    const active=d===day?'active-row':'';
+    const isOv=d===ov?'🥚 ':'';
+    rows+=`<tr class="${active}">
+      <td>${isOv}<strong>${d}일</strong></td>
+      <td><span class="cycle-tag ${p.cls}">${p.label}</span></td>
+      <td><span class="dot ${p.dot}"></span>${p.mindyLabel}</td>
+      <td>${f==='❌'?`<span class="no-fast">❌</span>`:f}</td>
+      <td style="font-size:0.68rem">${diet}</td>
+    </tr>`;
+  }
+  tbody.innerHTML=rows;
+
+  // Scroll active row into view gently
+  const activeRow=tbody.querySelector('.active-row');
+  if(activeRow) setTimeout(()=>activeRow.scrollIntoView({block:'nearest',behavior:'smooth'}),100);
+}
+
+update();
+</script>
+</body>
+</html>
